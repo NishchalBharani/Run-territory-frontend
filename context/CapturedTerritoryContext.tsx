@@ -1,51 +1,47 @@
-import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useState } from 'react';
+import { GridCell, Territory } from './types';
 
-export interface GridCell {
-  lat: number;
-  lng: number;
-}
-
-interface CapturedContextType {
-  capturedCells: Record<string, GridCell>;      // Your cells
-  rivalCells: Record<string, GridCell>;         // Rival cells
+type CapturedTerritoryContextType = {
+  territories: Territory[];
+  setTerritories: (territories: Territory[]) => void;
+  rivalCells: GridCell[];
+  setRivalCells: (cells: GridCell[]) => void;
   captureCell: (cell: GridCell) => void;
-  setRivalCells: React.Dispatch<React.SetStateAction<Record<string, GridCell>>>;
-}
+};
 
-// Create context
-const CapturedTerritoryContext = createContext<CapturedContextType | undefined>(undefined);
+const CapturedTerritoryContext = createContext<CapturedTerritoryContextType | undefined>(undefined);
 
-// Provider
-export const CapturedTerritoryProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [capturedCells, setCapturedCells] = useState<Record<string, GridCell>>({});
-  const [rivalCells, setRivalCells] = useState<Record<string, GridCell>>({});
-
-  // Simulate some rival cells initially
-  useEffect(() => {
-    setRivalCells({
-      '28.6139_77.2090': { lat: 28.6139, lng: 77.2090 },
-      '28.6145_77.2100': { lat: 28.6145, lng: 77.2100 },
-    });
-  }, []);
+export function CapturedTerritoryProvider({ children }: { children: React.ReactNode }) {
+  const [territories, setTerritories] = useState<Territory[]>([]);
+  const [rivalCells, setRivalCells] = useState<GridCell[]>([]);
 
   const captureCell = (cell: GridCell) => {
-    const key = `${cell.lat.toFixed(4)}_${cell.lng.toFixed(4)}`;
-    setCapturedCells(prev => ({ ...prev, [key]: cell }));
+    // Add your territory capture logic (for MVP, dummy)
+    setTerritories(prev => [
+      ...prev,
+      {
+        gridId: `${cell.lat.toFixed(4)}_${cell.lng.toFixed(4)}`,
+        polygon: [
+          { latitude: cell.lat, longitude: cell.lng },
+          { latitude: cell.lat + 0.0005, longitude: cell.lng },
+          { latitude: cell.lat + 0.0005, longitude: cell.lng + 0.0005 },
+          { latitude: cell.lat, longitude: cell.lng + 0.0005 },
+        ],
+        ownerName: 'You',
+        coverage: 100,
+      },
+    ]);
   };
 
   return (
-    <CapturedTerritoryContext.Provider value={{ capturedCells, rivalCells, captureCell, setRivalCells }}>
+    <CapturedTerritoryContext.Provider value={{ territories, setTerritories, rivalCells, setRivalCells, captureCell }}>
       {children}
     </CapturedTerritoryContext.Provider>
   );
-};
+}
 
-// Hook
-export const useCapturedTerritory = () => {
-  const context = useContext(CapturedTerritoryContext);
-  if (!context) throw new Error('useCapturedTerritory must be used within CapturedTerritoryProvider');
-  return context;
-};
-
-// Default export for Expo Router
-export default CapturedTerritoryProvider;
+export function useCapturedTerritory() {
+  const ctx = useContext(CapturedTerritoryContext);
+  if (!ctx) throw new Error('useCapturedTerritory must be used inside provider');
+  return ctx;
+}

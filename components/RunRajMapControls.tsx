@@ -6,6 +6,7 @@ interface RunRajMapControlsProps {
   tracking: boolean;
   onStart: () => void;
   onStop: () => void | Promise<void>;
+  style: object;
 }
 
 export default function RunRajMapControls({ tracking, onStart, onStop }: RunRajMapControlsProps) {
